@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actuacions sopar de Nadal</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;font-family:Segoe UI,Arial,sans-serif;background:#000}
+  #landing{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#faf7f2;color:#1f3b2d;text-align:center;padding:20px}
+  #landing h1{font-size:2rem;margin:0 0 8px}
+  #landing p{margin:0 0 28px;color:#555}
+  #go{font-size:1.2rem;padding:16px 28px;border:0;border-radius:10px;background:#b3202a;color:#fff;cursor:pointer}
+  #chaos{display:none;position:fixed;inset:0;background:#1a0000;color:#ff2a2a;font-family:Consolas,"Courier New",monospace}
+  #chaos.on{display:block}
+  #flash{position:absolute;inset:0;background:#ff0000;opacity:0;pointer-events:none;mix-blend-mode:screen}
+  #flash.f{animation:flash .18s linear}
+  @keyframes flash{0%{opacity:.75}100%{opacity:0}}
+  #shake{position:absolute;inset:0}
+  #shake.s{animation:shake .12s linear infinite}
+  @keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-8px,5px)}50%{transform:translate(7px,-6px)}75%{transform:translate(-5px,-7px)}100%{transform:translate(6px,4px)}}
+  #term{position:absolute;inset:0;padding:18px 22px;box-sizing:border-box;overflow:hidden;white-space:pre-wrap;font-size:20px;line-height:1.3;text-shadow:0 0 8px #ff0000;z-index:2}
+  #term .big{font-size:42px;font-weight:bold;color:#fff;text-shadow:0 0 18px #ff0000}
+  #matrix{position:absolute;inset:0;z-index:1;opacity:.35}
+  .popup{position:absolute;z-index:5;width:min(420px,80vw);background:#2b0000;border:3px solid #ff1a1a;color:#fff;box-shadow:0 0 30px #ff0000;font-family:Segoe UI,Arial,sans-serif}
+  .popup .bar{background:#ff1a1a;color:#fff;font-weight:bold;padding:6px 10px;display:flex;justify-content:space-between}
+  .popup .body{padding:14px 12px;font-size:18px}
+  .warn{position:absolute;z-index:4;font-weight:900;color:#ff0000;text-shadow:0 0 12px #fff,0 0 24px #ff0000;font-family:Impact,Arial Black,sans-serif;white-space:nowrap;animation:blink .25s steps(2) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  #banner{display:none;position:absolute;left:0;right:0;top:38%;z-index:6;text-align:center;font-family:Impact,Arial Black,sans-serif;font-size:clamp(36px,8vw,110px);color:#fff;background:rgba(180,0,0,.85);padding:18px 0;text-shadow:0 0 20px #000;animation:blink .3s steps(2) infinite}
+  #count{display:none;position:absolute;z-index:7;right:4%;bottom:6%;font-size:clamp(48px,10vw,140px);font-weight:bold;color:#fff;text-shadow:0 0 30px #ff0000;font-family:Consolas,monospace}
+  #reveal{display:none;position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);align-items:center;justify-content:center;text-align:center;color:#fff;font-family:Segoe UI,Arial,sans-serif;padding:20px}
+  #reveal div{background:#123524;border:3px solid #e0b84a;border-radius:16px;padding:32px 36px;max-width:560px}
+  #reveal h2{font-size:2.4rem;margin:0 0 12px}
+  #reveal p{font-size:1.2rem;margin:6px 0}
+</style>
+</head>
+<body>
+<div id="landing">
+  <h1>🎄 Sopar de Nadal de Datya 🎄</h1>
+  <p>Ordre de les actuacions</p>
+  <button id="go">Clica aquí per veure les actuacions de Nadal</button>
+</div>
+
+<div id="chaos">
+  <div id="shake">
+    <canvas id="matrix"></canvas>
+    <div id="term"></div>
+    <div id="banner">⚠ SISTEMA COMPROMÈS ⚠</div>
+    <div id="count"></div>
+  </div>
+  <div id="flash"></div>
+</div>
+
+<div id="reveal"><div>
+  <h2>😜 És una broma!</h2>
+  <p>Ningú ha hackejat res, i el vostre PC està perfecte.</p>
+  <p>Bon sopar de Nadal! 🎄</p>
+</div></div>
+
+<audio id="beep" preload="auto"></audio>
+<script>
+const lines = [
+  "Windows PowerShell",
+  "Copyright (C) Microsoft Corporation. All rights reserved.",
+  "",
+  "PS C:\\Users\\datya> connect --target datya-network",
+  "Establint connexió amb servidor remot...",
+  "[OK] Accés obtingut",
+  "",
+  "Escanejant el departament de Datya...",
+  "  > DATYA-PC-01        COMPROMÈS",
+  "  > DATYA-PC-02        COMPROMÈS",
+  "  > DATYA-SRV-MODELS   COMPROMÈS",
+  "  > DATYA-GPU-XGBOOST  COMPROMÈS",
+  "",
+  "DESCARREGANT CREDENCIALS...",
+  "[##########          ] 52%",
+  "[##################  ] 91%",
+  "[####################] 100%",
+  "",
+  "EXPORTANT FITXERS DEL DEPARTAMENT... 14.882 fitxers",
+  "ACCEDINT A LA CARPETA 'sopar_nadal'...",
+  "AVÍS: ORDRE DE LES ACTUACIONS LOCALITZAT",
+  "",
+  "XIFRANT TOTS ELS FITXERS...",
+  "[####                ] 21%",
+  "[#########           ] 47%",
+  "[###############     ] 76%",
+  "[####################] 100%",
+  "",
+  "ELIMINANT CÒPIES DE SEGURETAT...",
+  "ACCÉS D'ADMINISTRADOR: OBTINGUT",
+  "COMPTE ENRERE INICIAT"
+];
+
+const chaos = document.getElementById("chaos");
+const term = document.getElementById("term");
+const shake = document.getElementById("shake");
+const flash = document.getElementById("flash");
+const banner = document.getElementById("banner");
+const countEl = document.getElementById("count");
+
+let audioCtx;
+function beep(freq, dur, type){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type || "square";
+    o.frequency.value = freq;
+    g.gain.value = 0.08;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+function siren(){
+  beep(880, .12); setTimeout(()=>beep(620,.12), 130);
+}
+function doFlash(){
+  flash.classList.remove("f");
+  void flash.offsetWidth;
+  flash.classList.add("f");
+}
+
+const pops = [
+  ["ERROR CRÍTIC", "S'ha detectat un accés no autoritzat al departament de Datya."],
+  ["WINDOWS DEFENDER", "Amenaça crítica detectada. No es pot posar en quarantena."],
+  ["ALERTA DE SEGURETAT", "Les vostres credencials s'estan enviant a un servidor extern."],
+  ["ACCÉS DENEGAT", "L'administrador ha perdut el control d'aquest equip."],
+  ["FITXERS XIFRATS", "No tanqueu aquesta finestra. Ja és massa tard."],
+  ["DATYA", "Tots els models han estat exportats."]
+];
+let popN = 0;
+function popup(){
+  const [title, body] = pops[popN % pops.length];
+  popN++;
+  const d = document.createElement("div");
+  d.className = "popup";
+  d.style.left = (5 + Math.random()*55) + "%";
+  d.style.top = (8 + Math.random()*60) + "%";
+  d.innerHTML = '<div class="bar"><span>'+title+'</span><span>✕</span></div><div class="body">⚠ '+body+'</div>';
+  shake.appendChild(d);
+  beep(200, .15, "sawtooth");
+}
+const warns = ["HACKEJAT","ERROR","ACCÉS IL·LEGAL","DATYA COMPROMESA","⚠","NO TANCAR","XIFRANT","BREACH"];
+function warn(){
+  const s = document.createElement("div");
+  s.className = "warn";
+  s.textContent = warns[Math.floor(Math.random()*warns.length)];
+  s.style.left = Math.random()*70 + "%";
+  s.style.top = Math.random()*85 + "%";
+  s.style.fontSize = (28 + Math.random()*70) + "px";
+  s.style.transform = "rotate(" + (Math.random()*30-15) + "deg)";
+  shake.appendChild(s);
+}
+
+function matrix(){
+  const c = document.getElementById("matrix");
+  const ctx = c.getContext("2d");
+  function size(){ c.width = innerWidth; c.height = innerHeight; }
+  size(); addEventListener("resize", size);
+  const chars = "01アイウエオカキクケコ$#@%&DATYA";
+  let cols = Math.floor(c.width/16);
+  let drops = Array(cols).fill(1);
+  setInterval(()=>{
+    if(!chaos.classList.contains("on")) return;
+    ctx.fillStyle = "rgba(20,0,0,0.12)";
+    ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle = "#ff2020";
+    ctx.font = "16px monospace";
+    drops.forEach((y,i)=>{
+      ctx.fillText(chars[Math.floor(Math.random()*chars.length)], i*16, y*16);
+      drops[i] = y*16 > c.height && Math.random()>0.975 ? 0 : y+1;
+    });
+  }, 45);
+}
+
+function goFullscreen(){
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  if(req){ try{ req.call(el); }catch(e){} }
+}
+
+document.getElementById("go").onclick = () => {
+  goFullscreen();
+  document.getElementById("landing").style.display = "none";
+  chaos.classList.add("on");
+  shake.classList.add("s");
+  document.title = "⚠ SISTEMA COMPROMÈS";
+  matrix();
+  siren();
+
+  let i = 0;
+  const step = () => {
+    if(i < lines.length){
+      const line = lines[i++];
+      term.textContent += line + "\n";
+      beep(1200, .02, "square");
+      if(i === 6 || i === 14 || i === 23){ doFlash(); siren(); popup(); }
+      if(i > 8 && i % 3 === 0){ popup(); warn(); doFlash(); }
+      setTimeout(step, 180 + Math.random()*220);
+      return;
+    }
+    finale();
+  };
+  step();
+};
+
+function finale(){
+  banner.style.display = "block";
+  shake.classList.add("s");
+  let n = 10;
+  countEl.style.display = "block";
+  const t = setInterval(()=>{
+    countEl.textContent = "00:" + String(n).padStart(2,"0");
+    doFlash(); siren(); popup(); warn();
+    n--;
+    if(n < 0){
+      clearInterval(t);
+      countEl.textContent = "00:00";
+      setTimeout(()=>{
+        document.getElementById("reveal").style.display = "flex";
+        if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+      }, 900);
+    }
+  }, 700);
+}
+</script>
+</body>
+</html>
